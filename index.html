@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer Programming Interactive Quiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Orbitron:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-pink: #ff00ff;
+            --neon-green: #00ff41;
+            --neon-red: #ff3131;
+            --bg-dark: #0a0a12;
+            --card-bg: #11111a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            font-family: 'Roboto', 'Cairo', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 243, 255, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 0, 255, 0.1) 0%, transparent 20%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            border: 2px solid var(--neon-blue);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.3), inset 0 0 20px rgba(0, 243, 255, 0.1);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -2px; left: -2px; right: -2px; bottom: -2px;
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-pink), var(--neon-blue));
+            z-index: -1;
+            border-radius: 16px;
+            filter: blur(10px);
+            opacity: 0.5;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            text-align: center;
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        .arabic-title {
+            text-align: center;
+            font-family: 'Cairo', sans-serif;
+            color: var(--neon-pink);
+            text-shadow: 0 0 8px var(--neon-pink);
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #222;
+            border-radius: 5px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            border: 1px solid var(--neon-blue);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-pink));
+            width: 0%;
+            transition: width 0.4s ease;
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .question-box {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border-left: 4px solid var(--neon-pink);
+        }
+
+        .q-en {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .q-ar {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.1rem;
+            color: #ccc;
+            direction: rtl;
+            text-align: right;
+            line-height: 1.6;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: transparent;
+            border: 1px solid var(--neon-blue);
+            color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            text-align: left;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(0, 243, 255, 0.1);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+            transform: translateX(5px);
+        }
+
+        .option-btn .opt-en {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .option-btn .opt-ar {
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.95rem;
+            color: #ddd;
+            direction: rtl;
+            text-align: right;
+        }
+
+        .option-btn.correct {
+            background: rgba(0, 255, 65, 0.2) !important;
+            border-color: var(--neon-green) !important;
+            color: var(--neon-green) !important;
+            box-shadow: 0 0 20px var(--neon-green) !important;
+        }
+
+        .option-btn.wrong {
+            background: rgba(255, 49, 49, 0.2) !important;
+            border-color: var(--neon-red) !important;
+            color: var(--neon-red) !important;
+            box-shadow: 0 0 20px var(--neon-red) !important;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+        }
+
+        .score-display {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-green);
+            font-size: 1.2rem;
+            text-shadow: 0 0 8px var(--neon-green);
+        }
+
+        .next-btn {
+            background: var(--neon-pink);
+            color: #fff;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--neon-pink);
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .next-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px var(--neon-pink);
+        }
+
+        .results-screen {
+            text-align: center;
+            display: none;
+        }
+
+        .results-screen h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-blue);
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        .results-screen .arabic-result {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.8rem;
+            color: var(--neon-pink);
+            margin-bottom: 30px;
+        }
+
+        .final-score {
+            font-size: 3rem;
+            color: var(--neon-green);
+            text-shadow: 0 0 20px var(--neon-green);
+            margin: 20px 0;
+        }
+
+        .restart-btn {
+            background: var(--neon-blue);
+            color: #000;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 20px var(--neon-blue);
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px var(--neon-blue);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .footer-ar {
+            font-family: 'Cairo', sans-serif;
+            color: var(--neon-blue);
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            text-shadow: 0 0 5px var(--neon-blue);
+        }
+
+        .footer-en {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-pink);
+            font-size: 1rem;
+            text-shadow: 0 0 5px var(--neon-pink);
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 20px; }
+            h1 { font-size: 1.4rem; }
+            .q-en { font-size: 1.1rem; }
+            .q-ar { font-size: 1rem; }
+            .option-btn { padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="quiz-container">
+        <h1>Computer Programming Quiz</h1>
+        <div class="arabic-title">اختبار برمجة الحاسوب </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+
+        <div id="question-area">
+            <div class="question-box">
+                <div class="q-en" id="q-en"></div>
+                <div class="q-ar" id="q-ar"></div>
+            </div>
+            <div class="options-grid" id="options-area"></div>
+        </div>
+
+        <div class="controls">
+            <div class="score-display">Score: <span id="score">0</span> / 150</div>
+            <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question ➔</button>
+        </div>
+    </div>
+
+    <div class="container results-screen" id="results-area">
+        <h2>Quiz Completed!</h2>
+        <div class="arabic-result">انتهى الاختبار!</div>
+        <div class="final-score" id="final-score">0 / 150</div>
+        <button class="restart-btn" onclick="location.reload()">Restart Quiz إعادة الاختبار</button>
+    </div>
+
+    <footer>
+        <div class="footer-en">Programmer Rights: Ali Adnan</div>
+    </footer>
+
+    <script>
+        // 150 Questions: Alternating 5 MCQ, 5 T/F. Lectures 1 to 7 sequentially.
+        const questions = [
+            // --- Block 1: Lecture 1 (MCQ 1-5) ---
+            { type: 'mcq', en: "What is computer programming?", ar: "ما هي برمجة الحاسوب؟", options: [
+                { en: "Writing code to instruct a computer", ar: "كتابة كود لتوجيه الحاسوب", correct: true },
+                { en: "Fixing hardware issues", ar: "إصلاح مشاكل الأجهزة", correct: false },
+                { en: "Designing computer cases", ar: "تصميم هياكل الحاسوب", correct: false },
+                { en: "Managing network cables", ar: "إدارة كابلات الشبكة", correct: false }
+            ]},
+            { type: 'mcq', en: "Which of the following is a benefit of programming?", ar: "أي مما يلي يعتبر فائدة من فوائد البرمجة؟", options: [
+                { en: "Automation of business processes", ar: "أتمتة عمليات الأعمال", correct: true },
+                { en: "Increasing manual data entry", ar: "زيادة إدخال البيانات يدوياً", correct: false },
+                { en: "Slowing down scientific research", ar: "إبطاء البحث العلمي", correct: false },
+                { en: "Reducing logical thinking", ar: "تقليل التفكير المنطقي", correct: false }
+            ]},
+            { type: 'mcq', en: "What is the main difference between coding and programming?", ar: "ما هو الفرق الرئيسي بين الترميز والبرمجة؟", options: [
+                { en: "Coding is writing code; programming is creating a set of instructions including algorithms", ar: "الترميز هو كتابة الكود؛ البرمجة هي إنشاء مجموعة تعليمات تشمل الخوارزميات", correct: true },
+                { en: "They are exactly the same thing", ar: "هما نفس الشيء تماماً", correct: false },
+                { en: "Coding is broader than programming", ar: "الترميز أوسع من البرمجة", correct: false },
+                { en: "Programming only involves typing", ar: "البرمجة تتضمن الكتابة فقط", correct: false }
+            ]},
+            { type: 'mcq', en: "Which of these is a Low-Level Language?", ar: "أي من هذه اللغات تعتبر لغة منخفضة المستوى؟", options: [
+                { en: "Assembly Language", ar: "لغة التجميع", correct: true },
+                { en: "Python", ar: "بايثون", correct: false },
+                { en: "Java", ar: "جافا", correct: false },
+                { en: "HTML", ar: "إتش تي إم إل", correct: false }
+            ]},
+            { type: 'mcq', en: "Python, Java, and C++ are examples of:", ar: "تعتبر Python و Java و C++ أمثلة على:", options: [
+                { en: "High-Level Languages", ar: "لغات عالية المستوى", correct: true },
+                { en: "Machine Languages", ar: "لغات الآلة", correct: false },
+                { en: "Hardware components", ar: "مكونات الأجهزة", correct: false },
+                { en: "Database systems", ar: "أنظمة قواعد البيانات", correct: false }
+            ]},
+            // --- Block 1: Lecture 1 (T/F 6-10) ---
+            { type: 'tf', en: "Programming helps improve logical thinking and analytical skills.", ar: "تساعد البرمجة على تحسين التفكير المنطقي والمهارات التحليلية.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "Coding refers to a broader range of tasks than programming.", ar: "يشير الترميز إلى نطاق أوسع من المهام مقارنة بالبرمجة.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "Low-level languages are easier for humans to understand than high-level languages.", ar: "اللغات منخفضة المستوى أسهل للفهم البشري من اللغات عالية المستوى.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "JavaScript is used on every major web browser to add complex features.", ar: "يتم استخدام JavaScript على كل متصفح ويب رئيسي لإضافة ميزات معقدة.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "SQL is primarily used for building 3D animated graphics.", ar: "يتم استخدام SQL في المقام الأول لبناء رسومات متحركة ثلاثية الأبعاد.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+
+            // --- Block 2: Lecture 1-2 (MCQ 11-15) ---
+            { type: 'mcq', en: "Which category does C and C++ belong to?", ar: "إلى أي فئة تنتمي لغتا C و C++؟", options: [
+                { en: "Procedural programming languages", ar: "لغات البرمجة الإجرائية", correct: true },
+                { en: "Logic programming languages", ar: "لغات البرمجة المنطقية", correct: false },
+                { en: "Markup languages", ar: "لغات الترميز", correct: false },
+                { en: "Query languages", ar: "لغات الاستعلام", correct: false }
+            ]},
+            { type: 'mcq', en: "Java and Python are primarily known as:", ar: "تُعرف Java و Python في المقام الأول باسم:", options: [
+                { en: "Object-oriented programming languages", ar: "لغات البرمجة كائنية التوجه", correct: true },
+                { en: "Logic programming languages", ar: "لغات البرمجة المنطقية", correct: false },
+                { en: "Assembly languages", ar: "لغات التجميع", correct: false },
+                { en: "Machine languages", ar: "لغات الآلة", correct: false }
+            ]},
+            { type: 'mcq', en: "What is an Algorithm?", ar: "ما هي الخوارزمية؟", options: [
+                { en: "A set of finite, well-defined steps to solve a problem", ar: "مجموعة محدودة ومعرفة جيداً من الخطوات لحل مشكلة", correct: true },
+                { en: "A type of computer hardware", ar: "نوع من أجهزة الحاسوب", correct: false },
+                { en: "A programming language syntax", ar: "بنية لغة برمجة", correct: false },
+                { en: "An infinite loop of instructions", ar: "حلقة لا نهائية من التعليمات", correct: false }
+            ]},
+            { type: 'mcq', en: "Which of the following is a property of an algorithm?", ar: "أي مما يلي يعتبر خاصية من خصائص الخوارزمية؟", options: [
+                { en: "Finiteness", ar: "الانتهاء (عدد محدود من الخطوات)", correct: true },
+                { en: "Ambiguity", ar: "الغموض", correct: false },
+                { en: "Infinite loops", ar: "الحلقات اللانهائية", correct: false },
+                { en: "Language dependence", ar: "الاعتماد على لغة معينة", correct: false }
+            ]},
+            { type: 'mcq', en: "What is the best way to express an algorithm for beginners?", ar: "ما هي أفضل طريقة للتعبير عن خوارزمية للمبتدئين؟", options: [
+                { en: "Pseudocode", ar: "الكود الزائف (Pseudocode)", correct: true },
+                { en: "Machine code", ar: "كود الآلة", correct: false },
+                { en: "Binary numbers", ar: "الأرقام الثنائية", correct: false },
+                { en: "Hardware schematics", ar: "مخططات الأجهزة", correct: false }
+            ]},
+            // --- Block 2: Lecture 1-2 (T/F 16-20) ---
+            { type: 'tf', en: "An algorithm must produce at least one well-defined output.", ar: "يجب أن تنتج الخوارزمية مخرجاً واحداً محدداً جيداً على الأقل.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "Algorithms are language-dependent and can only be written in Python.", ar: "الخوارزميات تعتمد على اللغة ولا يمكن كتابتها إلا بلغة Python.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "A flowchart is a graphical representation of an algorithm using symbols.", ar: "المخطط الانسيابي هو تمثيل رسومي للخوارزمية باستخدام رموز.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "In a flowchart, a rectangle represents a decision or conditional statement.", ar: "في المخطط الانسيابي، يمثل المستطيل قراراً أو عبارة شرطية.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "The first step to design an algorithm is Problem Definition.", ar: "أول خطوة لتصميم خوارزمية هي تعريف المشكلة.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+
+            // --- Block 3: Lecture 2-3 (MCQ 21-25) ---
+            { type: 'mcq', en: "Which flowchart symbol represents Start/End?", ar: "أي رمز في المخطط الانسيابي يمثل البداية/النهاية؟", options: [
+                { en: "Oval (Terminal)", ar: "شكل بيضاوي (Terminal)", correct: true },
+                { en: "Rectangle", ar: "مستطيل", correct: false },
+                { en: "Diamond", ar: "معين", correct: false },
+                { en: "Parallelogram", ar: "متوازي أضلاع", correct: false }
+            ]},
+            { type: 'mcq', en: "What does a Parallelogram represent in a flowchart?", ar: "ماذا يمثل متوازي الأضلاع في المخطط الانسيابي؟", options: [
+                { en: "Input/Output", ar: "إدخال/إخراج", correct: true },
+                { en: "Process/Calculation", ar: "عملية/حساب", correct: false },
+                { en: "Decision", ar: "قرار", correct: false },
+                { en: "Flow direction", ar: "اتجاه التدفق", correct: false }
+            ]},
+            { type: 'mcq', en: "What is the first component of every C++ program?", ar: "ما هو المكون الأول في كل برنامج C++؟", options: [
+                { en: "Header Files (e.g., #include <iostream>)", ar: "ملفات الرأس (مثل #include <iostream>)", correct: true },
+                { en: "The main function", ar: "الدالة الرئيسية", correct: false },
+                { en: "Variable declaration", ar: "تصريح المتغيرات", correct: false },
+                { en: "Return statement", ar: "عبارة الإرجاع", correct: false }
+            ]},
+            { type: 'mcq', en: "What is the purpose of 'using namespace std;' in C++?", ar: "ما هو الغرض من 'using namespace std;' في C++؟", options: [
+                { en: "It provides a region for a declaration that provides scope to identifiers", ar: "توفر منطقة للتصريح تمنح نطاقاً للمعرفات", correct: true },
+                { en: "It includes the math library", ar: "تضمين مكتبة الرياضيات", correct: false },
+                { en: "It starts the main function", ar: "بدء الدالة الرئيسية", correct: false },
+                { en: "It ends the program", ar: "إنهاء البرنامج", correct: false }
+            ]},
+            { type: 'mcq', en: "Which function is the entry point of every C++ program?", ar: "أي دالة تعتبر نقطة الدخول لكل برنامج C++؟", options: [
+                { en: "main()", ar: "main()", correct: true },
+                { en: "start()", ar: "start()", correct: false },
+                { en: "begin()", ar: "begin()", correct: false },
+                { en: "execute()", ar: "execute()", correct: false }
+            ]},
+            // --- Block 3: Lecture 2-3 (T/F 26-30) ---
+            { type: 'tf', en: "A diamond shape in a flowchart is used for calculations.", ar: "يستخدم الشكل المعين في المخطط الانسيابي لإجراء الحسابات.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "C++ is a high-level, object-oriented, general-purpose programming language.", ar: "تعتبر C++ لغة برمجة عالية المستوى، كائنية التوجه، وعامة الأغراض.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "Single-line comments in C++ begin with /* and end with */.", ar: "تبدأ التعليقات ذات السطر الواحد في C++ بـ /* وتنتهي بـ */.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "The 'cout' statement is used to display text on the screen in C++.", ar: "تستخدم عبارة 'cout' لعرض النص على الشاشة في C++.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "C++ is case-sensitive, so 'Main' is the same as 'main'.", ar: "لغة C++ حساسة لحالة الأحرف، لذا فإن 'Main' هي نفسها 'main'.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+
+            // --- Block 4: Lecture 3 (MCQ 31-35) ---
+            { type: 'mcq', en: "Which object is used for standard input (keyboard) in C++?", ar: "أي كائن يُستخدم للإدخال القياسي (لوحة المفاتيح) في C++؟", options: [
+                { en: "cin", ar: "cin", correct: true },
+                { en: "cout", ar: "cout", correct: false },
+                { en: "print", ar: "print", correct: false },
+                { en: "read", ar: "read", correct: false }
+            ]},
+            { type: 'mcq', en: "What does the escape sequence '\\n' do?", ar: "ماذا يفعل تسلسل الهروب '\\n'؟", options: [
+                { en: "Moves cursor to the beginning of the next line (Newline)", ar: "ينقل المؤشر إلى بداية السطر التالي (سطر جديد)", correct: true },
+                { en: "Inserts a horizontal tab", ar: "يدرج مسافة أفقية (tab)", correct: false },
+                { en: "Produces a beep sound", ar: "يصدر صوت تنبيه", correct: false },
+                { en: "Ends the program", ar: "ينهي البرنامج", correct: false }
+            ]},
+            { type: 'mcq', en: "Which data type is used for decimal numbers in C++?", ar: "أي نوع بيانات يُستخدم للأرقام العشرية في C++؟", options: [
+                { en: "float or double", ar: "float أو double", correct: true },
+                { en: "int", ar: "int", correct: false },
+                { en: "char", ar: "char", correct: false },
+                { en: "bool", ar: "bool", correct: false }
+            ]},
+            { type: 'mcq', en: "What is the statement terminator in C++?", ar: "ما هو مُنهي العبارة في C++؟", options: [
+                { en: "Semicolon (;)", ar: "الفاصلة المنقوطة (;)", correct: true },
+                { en: "Colon (:)", ar: "النقطتان (:)", correct: false },
+                { en: "Comma (,)", ar: "الفاصلة (,)", correct: false },
+                { en: "Period (.)", ar: "النقطة (.)", correct: false }
+            ]},
+            { type: 'mcq', en: "What does '\\t' represent in C++?", ar: "ماذا يمثل '\\t' في C++؟", options: [
+                { en: "Horizontal tab", ar: "مسافة أفقية (Tab)", correct: true },
+                { en: "Newline", ar: "سطر جديد", correct: false },
+                { en: "Carriage return", ar: "عودة السطر", correct: false },
+                { en: "Backslash", ar: "شرطة مائلة عكسية", correct: false }
+            ]},
+            // --- Block 4: Lecture 3 (T/F 36-40) ---
+            { type: 'tf', en: "The 'return 0;' statement indicates the program terminated successfully.", ar: "تشير عبارة 'return 0;' إلى أن البرنامج انتهى بنجاح.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "String literals in C++ must be enclosed in single quotes (' ').", ar: "يجب إحاطة السلاسل النصية في C++ بعلامات اقتباس مفردة (' ').", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "Every opening brace '{' must have a corresponding closing brace '}'.", ar: "يجب أن يكون لكل قوس فتح '{' قوس إغلاق مقابل '}'.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "The 'cin' object is connected to the screen for output.", ar: "كائن 'cin' متصل بالشاشة للإخراج.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "Preprocessor directives in C++ begin with the '#' symbol.", ar: "تبدأ توجيهات المعالج المسبق في C++ بالرمز '#'.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+
+            // --- Block 5: Lecture 4 (MCQ 41-45) ---
+            { type: 'mcq', en: "Which of the following is an Arithmetic Operator?", ar: "أي مما يلي يعتبر عاملاً حسابياً؟", options: [
+                { en: "+ (Addition)", ar: "+ (الجمع)", correct: true },
+                { en: "&& (AND)", ar: "&& (و)", correct: false },
+                { en: "== (Equal to)", ar: "== (يساوي)", correct: false },
+                { en: "? : (Conditional)", ar: "? : (شرطي)", correct: false }
+            ]},
+            { type: 'mcq', en: "What is the result of '10 % 3' in C++?", ar: "ما هي نتيجة '10 % 3' في C++؟", options: [
+                { en: "1", ar: "1", correct: true },
+                { en: "3", ar: "3", correct: false },
+                { en: "3.33", ar: "3.33", correct: false },
+                { en: "0", ar: "0", correct: false }
+            ]},
+            { type: 'mcq', en: "Which operator has the highest precedence?", ar: "أي عامل له أعلى أولوية؟", options: [
+                { en: "Parentheses ()", ar: "الأقواس ()", correct: true },
+                { en: "Addition +", ar: "الجمع +", correct: false },
+                { en: "Multiplication *", ar: "الضرب *", correct: false },
+                { en: "Assignment =", ar: "الإسناد =", correct: false }
+            ]},
+            { type: 'mcq', en: "What does the '++' operator do?", ar: "ماذا يفعل العامل '++'؟", options: [
+                { en: "Increments the variable's value by 1", ar: "يزيد قيمة المتغير بمقدار 1", correct: true },
+                { en: "Decrements the variable's value by 1", ar: "ينقص قيمة المتغير بمقدار 1", correct: false },
+                { en: "Multiplies the value by 2", ar: "يضرب القيمة في 2", correct: false },
+                { en: "Checks for equality", ar: "يتحقق من المساواة", correct: false }
+            ]},
+            { type: 'mcq', en: "In 'y = x++', when is 'x' incremented?", ar: "في 'y = x++'، متى تزداد قيمة 'x'؟", options: [
+                { en: "After its current value is used in the expression", ar: "بعد استخدام قيمتها الحالية في التعبير", correct: true },
+                { en: "Before its value is used in the expression", ar: "قبل استخدام قيمتها في التعبير", correct: false },
+                { en: "It is never incremented", ar: "لا تزداد أبداً", correct: false },
+                { en: "Only if x is negative", ar: "فقط إذا كانت x سالبة", correct: false }
+            ]},
+            // --- Block 5: Lecture 4 (T/F 46-50) ---
+            { type: 'tf', en: "The modulus operator (%) can be used with floating-point numbers.", ar: "يمكن استخدام عامل الباقي (%) مع الأرقام العشرية (floating-point).", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "Multiplication and division are evaluated before addition and subtraction.", ar: "يتم تقييم الضرب والقسمة قبل الجمع والطرح.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "The expression 'c += 3' is equivalent to 'c = c + 3'.", ar: "التعبير 'c += 3' يعادل 'c = c + 3'.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "The logical AND (&&) operator returns true if at least one condition is true.", ar: "يعيد العامل المنطقي AND (&&) قيمة true إذا كان شرط واحد على الأقل صحيحاً.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "The conditional operator (?:) is a ternary operator because it requires three operands.", ar: "العامل الشرطي (?:) هو عامل ثلاثي لأنه يتطلب ثلاثة معاملات.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+
+            // --- Block 6: Lecture 4-5 (MCQ 51-55) ---
+            { type: 'mcq', en: "Which logical operator returns true when its condition is false?", ar: "أي عامل منطقي يعيد true عندما يكون شرطه false؟", options: [
+                { en: "! (Logical NOT)", ar: "! (NOT المنطقية)", correct: true },
+                { en: "&& (Logical AND)", ar: "&& (AND المنطقية)", correct: false },
+                { en: "|| (Logical OR)", ar: "|| (OR المنطقية)", correct: false },
+                { en: "== (Equality)", ar: "== (المساواة)", correct: false }
+            ]},
+            { type: 'mcq', en: "What is the basic structure that processes one instruction after another?", ar: "ما هي البنية الأساسية التي تعالج تعليمة تلو الأخرى؟", options: [
+                { en: "Sequential structure", ar: "البنية التسلسلية", correct: true },
+                { en: "Selection structure", ar: "بنية الاختيار", correct: false },
+                { en: "Loop structure", ar: "بنية التكرار", correct: false },
+                { en: "Recursive structure", ar: "البنية العودية", correct: false }
+            ]},
+            { type: 'mcq', en: "Which statement is used for single-selection in C++?", ar: "أي عبارة تُستخدم للاختيار المفرد في C++؟", options: [
+                { en: "if", ar: "if", correct: true },
+                { en: "switch", ar: "switch", correct: false },
+                { en: "for", ar: "for", correct: false },
+                { en: "while", ar: "while", correct: false }
+            ]},
+            { type: 'mcq', en: "In an 'if..else' statement, what happens if the condition is false?", ar: "في عبارة 'if..else'، ماذا يحدث إذا كان الشرط خاطئاً؟", options: [
+                { en: "The action following 'else' is performed", ar: "يتم تنفيذ الإجراء التالي لـ 'else'", correct: true },
+                { en: "The action following 'if' is performed", ar: "يتم تنفيذ الإجراء التالي لـ 'if'", correct: false },
+                { en: "The program terminates immediately", ar: "ينتهي البرنامج فوراً", correct: false },
+                { en: "It causes a compilation error", ar: "يسبب خطأ في الترجمة", correct: false }
+            ]},
+            { type: 'mcq', en: "What is a 'Nested if'?", ar: "ما هو 'if' المتداخل؟", options: [
+                { en: "An if statement written within another if statement", ar: "عبارة if مكتوبة داخل عبارة if أخرى", correct: true },
+                { en: "An if statement without an else", ar: "عبارة if بدون else", correct: false },
+                { en: "An if statement that loops forever", ar: "عبارة if تكرر إلى الأبد", correct: false },
+                { en: "A switch statement", ar: "عبارة switch", correct: false }
+            ]},
+            // --- Block 6: Lecture 4-5 (T/F 56-60) ---
+            { type: 'tf', en: "In C++, an 'else' is always associated with the immediately preceding 'if' (unless braces dictate otherwise).", ar: "في C++، ترتبط 'else' دائماً بـ 'if' التي تسبقها مباشرة (ما لم تحدد الأقواس غير ذلك).", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "Placing a semicolon immediately after an 'if' condition is a common logic error.", ar: "وضع فاصلة منقوطة فوراً بعد شرط 'if' هو خطأ منطقي شائع.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "The 'switch' statement is used for multiple-selection based on possible values of a variable.", ar: "تُستخدم عبارة 'switch' للاختيار المتعدد بناءً على القيم الممكنة لمتغير.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "The 'break' statement in a switch causes the program to terminate completely.", ar: "تسبب عبارة 'break' في switch إنهاء البرنامج تماماً.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "Case labels in a switch statement can include variables (e.g., case a+b:).", ar: "يمكن أن تتضمن تسميات الحالة في عبارة switch متغيرات (مثل case a+b:).", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+
+            // --- Block 7: Lecture 5 (MCQ 61-65) ---
+            { type: 'mcq', en: "What happens if there is no matching case in a switch statement?", ar: "ماذا يحدث إذا لم تكن هناك حالة مطابقة في عبارة switch؟", options: [
+                { en: "The optional default statement is executed", ar: "يتم تنفيذ عبارة default الاختيارية", correct: true },
+                { en: "The program crashes", ar: "يتعطل البرنامج", correct: false },
+                { en: "It automatically repeats the switch", ar: "تكرر عبارة switch تلقائياً", correct: false },
+                { en: "It skips to the next loop", ar: "تنتقل إلى الحلقة التالية", correct: false }
+            ]},
+            { type: 'mcq', en: "Which repetition statement checks its condition at the top of the loop?", ar: "أي عبارة تكرار تتحقق من شرطها في أعلى الحلقة؟", options: [
+                { en: "while", ar: "while", correct: true },
+                { en: "do..while", ar: "do..while", correct: false },
+                { en: "switch", ar: "switch", correct: false },
+                { en: "if..else", ar: "if..else", correct: false }
+            ]},
+            { type: 'mcq', en: "What is 'Counter-controlled repetition' also known as?", ar: "بماذا يُعرف أيضاً 'التكرار المتحكم به بعداد'؟", options: [
+                { en: "Definite repetition", ar: "التكرار المحدد", correct: true },
+                { en: "Indefinite repetition", ar: "التكرار غير المحدد", correct: false },
+                { en: "Infinite loop", ar: "الحلقة اللانهائية", correct: false },
+                { en: "Recursive loop", ar: "الحلقة العودية", correct: false }
+            ]},
+            { type: 'mcq', en: "How many times is a 'do..while' loop guaranteed to execute?", ar: "كم مرة يُضمن تنفيذ حلقة 'do..while'؟", options: [
+                { en: "At least one time", ar: "مرة واحدة على الأقل", correct: true },
+                { en: "Zero times", ar: "صفر مرات", correct: false },
+                { en: "Exactly ten times", ar: "عشر مرات بالضبط", correct: false },
+                { en: "Until memory is full", ar: "حتى تمتلئ الذاكرة", correct: false }
+            ]},
+            { type: 'mcq', en: "Which of the following is NOT required for counter-controlled repetition?", ar: "أي مما يلي ليس مطلوباً للتكرار المتحكم به بعداد؟", options: [
+                { en: "A random number generator", ar: "مُولد أرقام عشوائية", correct: true },
+                { en: "Name of loop control variable", ar: "اسم متغير التحكم في الحلقة", correct: false },
+                { en: "Initial value of control variable", ar: "القيمة الأولية لمتغير التحكم", correct: false },
+                { en: "Condition to test final value", ar: "شرط لاختبار القيمة النهائية", correct: false }
+            ]},
+            // --- Block 7: Lecture 5 (T/F 66-70) ---
+            { type: 'tf', en: "A 'while' loop will not execute its body even once if the condition is initially false.", ar: "حلقة 'while' لن تنفذ جسمها ولو لمرة واحدة إذا كان الشرط خاطئاً في البداية.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "In a 'do..while' loop, the condition is evaluated after the loop body executes.", ar: "في حلقة 'do..while'، يتم تقييم الشرط بعد تنفيذ جسم الحلقة.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "Forgetting to update the control variable in a 'while' loop can cause an infinite loop.", ar: "نسيان تحديث متغير التحكم في حلقة 'while' يمكن أن يسبب حلقة لا نهائية.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "The 'for' statement is generally used for indefinite repetition.", ar: "تُستخدم عبارة 'for' بشكل عام للتكرار غير المحدد.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "In C++, 'for' loops cannot have comma-separated lists in initialization or update expressions.", ar: "في C++، لا يمكن أن تحتوي حلقات 'for' على قوائم مفصولة بفواصل في تعبيرات التهيئة أو التحديث.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+
+            // --- Block 8: Lecture 6-7 (MCQ 71-75) ---
+            { type: 'mcq', en: "What does the 'for' loop header include?", ar: "ماذا يتضمن رأس حلقة 'for'؟", options: [
+                { en: "Initialization, condition, and increment/update", ar: "التهيئة، الشرط، والزيادة/التحديث", correct: true },
+                { en: "Only the condition", ar: "الشرط فقط", correct: false },
+                { en: "Only the increment", ar: "الزيادة فقط", correct: false },
+                { en: "The loop body", ar: "جسم الحلقة", correct: false }
+            ]},
+            { type: 'mcq', en: "If a loop counter is declared in the 'for' initialization expression, where can it be used?", ar: "إذا تم التصريح عن عداد حلقة في تعبير تهيئة 'for'، فأين يمكن استخدامه؟", options: [
+                { en: "ONLY inside the for statement (local variable)", ar: "فقط داخل عبارة for (متغير محلي)", correct: true },
+                { en: "Anywhere in the entire program", ar: "في أي مكان في البرنامج بأكمله", correct: false },
+                { en: "Only in the main function", ar: "فقط في الدالة الرئيسية", correct: false },
+                { en: "Only in other loops", ar: "فقط في الحلقات الأخرى", correct: false }
+            ]},
+            { type: 'mcq', en: "What is a common logic error when using a 'for' loop?", ar: "ما هو الخطأ المنطقي الشائع عند استخدام حلقة 'for'؟", options: [
+                { en: "Placing a semicolon immediately after the for header", ar: "وضع فاصلة منقوطة فوراً بعد رأس for", correct: true },
+                { en: "Using parentheses for the condition", ar: "استخدام الأقواس للشرط", correct: false },
+                { en: "Declaring the counter variable", ar: "التصريح عن متغير العداد", correct: false },
+                { en: "Using the increment operator", ar: "استخدام عامل الزيادة", correct: false }
+            ]},
+            { type: 'mcq', en: "Which loop is best suited when the number of repetitions is known beforehand?", ar: "أي حلقة هي الأنسب عندما يكون عدد التكرارات معروفاً مسبقاً؟", options: [
+                { en: "for loop", ar: "حلقة for", correct: true },
+                { en: "do..while loop", ar: "حلقة do..while", correct: false },
+                { en: "if statement", ar: "عبارة if", correct: false },
+                { en: "switch statement", ar: "عبارة switch", correct: false }
+            ]},
+            { type: 'mcq', en: "What is the output of: for(int i=10; i >= 0; i -= 2) cout << i;", ar: "ما هو مخرج: for(int i=10; i >= 0; i -= 2) cout << i;", options: [
+                { en: "10 8 6 4 2 0", ar: "10 8 6 4 2 0", correct: true },
+                { en: "10 9 8 7 6 5 4 3 2 1 0", ar: "10 9 8 7 6 5 4 3 2 1 0", correct: false },
+                { en: "0 2 4 6 8 10", ar: "0 2 4 6 8 10", correct: false },
+                { en: "Infinite loop", ar: "حلقة لا نهائية", correct: false }
+            ]},
+            // --- Block 8: Lecture 6-7 (T/F 76-80) ---
+            { type: 'tf', en: "The 'for' loop allows specifying initialization, condition, and update in a single line.", ar: "تسمح حلقة 'for' بتحديد التهيئة والشرط والتحديث في سطر واحد.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "Using commas instead of semicolons in a 'for' header causes a compilation error.", ar: "استخدام الفواصل بدلاً من الفواصل المنقوطة في رأس 'for' يسبب خطأ في الترجمة.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "The 'break' statement can be used to exit a loop prematurely.", ar: "يمكن استخدام عبارة 'break' للخروج من الحلقة قبل الأوان.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "In C++, '==' is the assignment operator, and '=' is the equality operator.", ar: "في C++، '==' هو عامل الإسناد، و '=' هو عامل المساواة.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "Algorithms are the foundation of problem-solving in programming.", ar: "الخوارزميات هي أساس حل المشكلات في البرمجة.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+
+            // --- Block 9: Mixed Review 1-3 (MCQ 81-85) ---
+            { type: 'mcq', en: "Which programming language is known for being easy for beginners due to its syntax?", ar: "أي لغة برمجة تُعرف بكونها سهلة للمبتدئين بسبب بنيتها؟", options: [
+                { en: "Python", ar: "Python", correct: true },
+                { en: "Assembly", ar: "Assembly", correct: false },
+                { en: "Machine Code", ar: "كود الآلة", correct: false },
+                { en: "C", ar: "C", correct: false }
+            ]},
+            { type: 'mcq', en: "What is the purpose of a flowchart?", ar: "ما هو الغرض من المخطط الانسيابي؟", options: [
+                { en: "To visually represent an algorithm or process", ar: "لتمثيل خوارزمية أو عملية بصرياً", correct: true },
+                { en: "To compile code", ar: "لترجمة الكود", correct: false },
+                { en: "To allocate memory", ar: "لتخصيص الذاكرة", correct: false },
+                { en: "To debug hardware", ar: "لإصلاح أخطاء الأجهزة", correct: false }
+            ]},
+            { type: 'mcq', en: "Which C++ header file is mandatory for using 'cout' and 'cin'?", ar: "أي ملف رأس في C++ إلزامي لاستخدام 'cout' و 'cin'؟", options: [
+                { en: "<iostream>", ar: "<iostream>", correct: true },
+                { en: "<math.h>", ar: "<math.h>", correct: false },
+                { en: "<string>", ar: "<string>", correct: false },
+                { en: "<conio.h>", ar: "<conio.h>", correct: false }
+            ]},
+            { type: 'mcq', en: "What is the result of '5 / 2' in C++ if both are integers?", ar: "ما هي نتيجة '5 / 2' في C++ إذا كان كلاهما أعداداً صحيحة؟", options: [
+                { en: "2", ar: "2", correct: true },
+                { en: "2.5", ar: "2.5", correct: false },
+                { en: "3", ar: "3", correct: false },
+                { en: "1", ar: "1", correct: false }
+            ]},
+            { type: 'mcq', en: "Which operator is used to combine two conditions where BOTH must be true?", ar: "أي عامل يُستخدم لدمج شرطين حيث يجب أن يكون كلاهما صحيحاً؟", options: [
+                { en: "&&", ar: "&&", correct: true },
+                { en: "||", ar: "||", correct: false },
+                { en: "!", ar: "!", correct: false },
+                { en: "==", ar: "==", correct: false }
+            ]},
+            // --- Block 9: Mixed Review 1-3 (T/F 86-90) ---
+            { type: 'tf', en: "Prolog is an example of a Logic programming language.", ar: "تعتبر Prolog مثالاً على لغة البرمجة المنطقية.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "An algorithm can have ambiguous steps as long as the computer understands them.", ar: "يمكن أن تحتوي الخوارزمية على خطوات غامضة طالما أن الحاسوب يفهمها.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "The 'main' function in C++ can be written as 'Main' with a capital M.", ar: "يمكن كتابة الدالة 'main' في C++ باسم 'Main' بحرف M كبير.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "The postfix increment (x++) uses the current value before incrementing.", ar: "تستخدم الزيادة اللاحقة (x++) القيمة الحالية قبل الزيادة.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "A 'switch' statement can evaluate floating-point expressions directly in case labels.", ar: "يمكن لعبارة 'switch' تقييم تعبيرات الفاصلة العائمة مباشرة في تسميات الحالة.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+
+            // --- Block 10: Mixed Review 4-5 (MCQ 91-95) ---
+            { type: 'mcq', en: "What is the value of x after: int x = 5; x += 3 * 2;", ar: "ما هي قيمة x بعد: int x = 5; x += 3 * 2;", options: [
+                { en: "11", ar: "11", correct: true },
+                { en: "16", ar: "16", correct: false },
+                { en: "13", ar: "13", correct: false },
+                { en: "10", ar: "10", correct: false }
+            ]},
+            { type: 'mcq', en: "Which statement is used to handle multiple cases cleanly without nested if-else?", ar: "أي عبارة تُستخدم للتعامل مع حالات متعددة بسلاسة بدون if-else متداخلة؟", options: [
+                { en: "switch", ar: "switch", correct: true },
+                { en: "while", ar: "while", correct: false },
+                { en: "for", ar: "for", correct: false },
+                { en: "do-while", ar: "do-while", correct: false }
+            ]},
+            { type: 'mcq', en: "In a counter-controlled while loop, what happens if you forget 'counter++'?", ar: "في حلقة while المتحكم بها بعداد، ماذا يحدث إذا نسيت 'counter++'؟", options: [
+                { en: "Infinite loop", ar: "حلقة لا نهائية", correct: true },
+                { en: "Compilation error", ar: "خطأ في الترجمة", correct: false },
+                { en: "The loop runs once", ar: "تعمل الحلقة مرة واحدة", correct: false },
+                { en: "The program skips the loop", ar: "يتخطى البرنامج الحلقة", correct: false }
+            ]},
+            { type: 'mcq', en: "Which loop guarantees execution of the body at least once?", ar: "أي حلقة تضمن تنفيذ الجسم مرة واحدة على الأقل؟", options: [
+                { en: "do..while", ar: "do..while", correct: true },
+                { en: "while", ar: "while", correct: false },
+                { en: "for", ar: "for", correct: false },
+                { en: "if", ar: "if", correct: false }
+            ]},
+            { type: 'mcq', en: "What does the 'default' case in a switch statement do?", ar: "ماذا تفعل الحالة 'default' في عبارة switch؟", options: [
+                { en: "Executes when no case matches the expression", ar: "تُنفذ عندما لا تتطابق أي حالة مع التعبير", correct: true },
+                { en: "Terminates the program", ar: "تنهي البرنامج", correct: false },
+                { en: "Restarts the switch", ar: "تعيد تشغيل switch", correct: false },
+                { en: "Skips all other cases", ar: "تتخطى جميع الحالات الأخرى", correct: false }
+            ]},
+            // --- Block 10: Mixed Review 4-5 (T/F 96-100) ---
+            { type: 'tf', en: "The conditional operator (?:) can replace simple if-else statements.", ar: "يمكن للعامل الشرطي (?:) أن يحل محل عبارات if-else البسيطة.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "Relational operators return an integer value in older C standards, but boolean (true/false) in C++.", ar: "تعيد العوامل العلائقية قيمة صحيحة في معايير C القديمة، لكن قيمة منطقية (true/false) في C++.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "A 'for' loop can be rewritten as a 'while' loop.", ar: "يمكن إعادة كتابة حلقة 'for' كحلقة 'while'.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "The 'break' statement is mandatory in every case of a switch statement.", ar: "عبارة 'break' إلزامية في كل حالة من حالات عبارة switch.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "Dangling-else problem occurs when there are more 'if' statements than 'else' statements.", ar: "تحدث مشكلة else المعلقة عندما يكون هناك عبارات 'if' أكثر من عبارات 'else'.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+
+            // --- Block 11: Mixed Review 6-7 (MCQ 101-105) ---
+            { type: 'mcq', en: "Which of the following is a valid 'for' loop declaration?", ar: "أي مما يلي يعتبر تصريحاً صالحاً لحلقة 'for'؟", options: [
+                { en: "for(int i=0; i<10; i++)", ar: "for(int i=0; i<10; i++)", correct: true },
+                { en: "for(int i=0, i<10, i++)", ar: "for(int i=0, i<10, i++)", correct: false },
+                { en: "for i=0 to 10", ar: "for i=0 to 10", correct: false },
+                { en: "for(i=0; i<10)", ar: "for(i=0; i<10)", correct: false }
+            ]},
+            { type: 'mcq', en: "What is the output of: int x=10; cout << (x > 5 ? \"Yes\" : \"No\");", ar: "ما هو مخرج: int x=10; cout << (x > 5 ? \"Yes\" : \"No\");", options: [
+                { en: "Yes", ar: "Yes", correct: true },
+                { en: "No", ar: "No", correct: false },
+                { en: "10", ar: "10", correct: false },
+                { en: "Compilation error", ar: "خطأ في الترجمة", correct: false }
+            ]},
+            { type: 'mcq', en: "Which symbol represents the logical OR operator in C++?", ar: "أي رمز يمثل العامل المنطقي OR في C++؟", options: [
+                { en: "||", ar: "||", correct: true },
+                { en: "&&", ar: "&&", correct: false },
+                { en: "!", ar: "!", correct: false },
+                { en: "|", ar: "|", correct: false }
+            ]},
+            { type: 'mcq', en: "In C++, what is the result of '10 == 10'?", ar: "في C++، ما هي نتيجة '10 == 10'؟", options: [
+                { en: "true", ar: "true", correct: true },
+                { en: "false", ar: "false", correct: false },
+                { en: "10", ar: "10", correct: false },
+                { en: "Error", ar: "خطأ", correct: false }
+            ]},
+            { type: 'mcq', en: "What is the primary use of SQL?", ar: "ما هو الاستخدام الأساسي لـ SQL؟", options: [
+                { en: "Communicating with databases", ar: "التواصل مع قواعد البيانات", correct: true },
+                { en: "Building web page structure", ar: "بناء هيكل صفحة الويب", correct: false },
+                { en: "Styling web pages", ar: "تنسيق صفحات الويب", correct: false },
+                { en: "Machine learning", ar: "تعلم الآلة", correct: false }
+            ]},
+            // --- Block 11: Mixed Review 6-7 (T/F 106-110) ---
+            { type: 'tf', en: "HTML is a programming language used for logic and computation.", ar: "HTML هي لغة برمجة تُستخدم للمنطق والحساب.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "A program is the practical and executable implementation of an algorithm.", ar: "البرنامج هو التنفيذ العملي والقابل للتنفيذ للخوارزمية.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "The 'do..while' loop checks the condition before executing the loop body.", ar: "تتحقق حلقة 'do..while' من الشرط قبل تنفيذ جسم الحلقة.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "In a 'for' loop, the initialization step is executed only once.", ar: "في حلقة 'for'، يتم تنفيذ خطوة التهيئة مرة واحدة فقط.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "Providing identical case labels in a switch statement causes a compilation error.", ar: "توفير تسميات حالة متطابقة في عبارة switch يسبب خطأ في الترجمة.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+
+            // --- Block 12: Advanced Concepts (MCQ 111-115) ---
+            { type: 'mcq', en: "Which of the following is NOT a property of an algorithm?", ar: "أي مما يلي ليس خاصية من خصائص الخوارزمية؟", options: [
+                { en: "Infinite steps", ar: "خطوات لا نهائية", correct: true },
+                { en: "Deterministic", ar: "حتمي", correct: false },
+                { en: "Finiteness", ar: "الانتهاء", correct: false },
+                { en: "Effectiveness", ar: "الفعالية", correct: false }
+            ]},
+            { type: 'mcq', en: "What does the 'abs(x)' function do in C++?", ar: "ماذا تفعل الدالة 'abs(x)' في C++؟", options: [
+                { en: "Returns the absolute value of x", ar: "تعيد القيمة المطلقة لـ x", correct: true },
+                { en: "Returns the square root of x", ar: "تعيد الجذر التربيعي لـ x", correct: false },
+                { en: "Returns x raised to a power", ar: "تعيد x مرفوعة لأس", correct: false },
+                { en: "Converts x to a string", ar: "تحول x إلى سلسلة نصية", correct: false }
+            ]},
+            { type: 'mcq', en: "Which loop is most appropriate for reading input until the user enters a negative number?", ar: "أي حلقة هي الأنسب لقراءة الإدخال حتى يدخل المستخدم رقماً سالباً؟", options: [
+                { en: "while or do..while", ar: "while أو do..while", correct: true },
+                { en: "for", ar: "for", correct: false },
+                { en: "switch", ar: "switch", correct: false },
+                { en: "if", ar: "if", correct: false }
+            ]},
+            { type: 'mcq', en: "What is the correct syntax for a multi-line comment in C++?", ar: "ما هي البنية الصحيحة للتعليق متعدد الأسطر في C++؟", options: [
+                { en: "/* comment */", ar: "/* comment */", correct: true },
+                { en: "// comment", ar: "// comment", correct: false },
+                { en: "<!-- comment -->", ar: "<!-- comment -->", correct: false },
+                { en: "# comment", ar: "# comment", correct: false }
+            ]},
+            { type: 'mcq', en: "If 'int a = 5, b = 2;', what is 'a / b'?", ar: "إذا كان 'int a = 5, b = 2;'، فما هو 'a / b'؟", options: [
+                { en: "2", ar: "2", correct: true },
+                { en: "2.5", ar: "2.5", correct: false },
+                { en: "3", ar: "3", correct: false },
+                { en: "1", ar: "1", correct: false }
+            ]},
+            // --- Block 12: Advanced Concepts (T/F 116-120) ---
+            { type: 'tf', en: "C++ provides predefined functions like 'sqrt()' for mathematical calculations.", ar: "توفر C++ دوالاً محددة مسبقاً مثل 'sqrt()' للحسابات الرياضية.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "An algorithm must be written in a specific programming language to be valid.", ar: "يجب كتابة الخوارزمية بلغة برمجة محددة لتكون صالحة.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "The 'cin' statement can read multiple variables in a single line (e.g., cin >> a >> b;).", ar: "يمكن لعبارة 'cin' قراءة متغيرات متعددة في سطر واحد (مثل cin >> a >> b;).", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "A 'for' loop cannot be used to count backwards (e.g., i--).", ar: "لا يمكن استخدام حلقة 'for' للعد التنازلي (مثل i--).", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "The '!=' operator means 'equal to'.", ar: "يعني العامل '!=' 'يساوي'.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+
+            // --- Block 13: Syntax & Logic (MCQ 121-125) ---
+            { type: 'mcq', en: "What is the output of: cout << (5 > 3 && 2 < 4);", ar: "ما هو مخرج: cout << (5 > 3 && 2 < 4);", options: [
+                { en: "1 (true)", ar: "1 (true)", correct: true },
+                { en: "0 (false)", ar: "0 (false)", correct: false },
+                { en: "5", ar: "5", correct: false },
+                { en: "Error", ar: "خطأ", correct: false }
+            ]},
+            { type: 'mcq', en: "Which of the following is a scripting language?", ar: "أي مما يلي يعتبر لغة برمجة نصية (scripting)؟", options: [
+                { en: "PHP", ar: "PHP", correct: true },
+                { en: "C++", ar: "C++", correct: false },
+                { en: "Prolog", ar: "Prolog", correct: false },
+                { en: "Assembly", ar: "Assembly", correct: false }
+            ]},
+            { type: 'mcq', en: "What does the 'pow(x, y)' function do?", ar: "ماذا تفعل الدالة 'pow(x, y)'؟", options: [
+                { en: "Raises x to the power of y", ar: "ترفع x إلى أس y", correct: true },
+                { en: "Calculates the square root of x", ar: "تحسب الجذر التربيعي لـ x", correct: false },
+                { en: "Multiplies x and y", ar: "تضرب x في y", correct: false },
+                { en: "Finds the absolute value", ar: "تجد القيمة المطلقة", correct: false }
+            ]},
+            { type: 'mcq', en: "In a flowchart, what does an arrow (flow line) represent?", ar: "في المخطط الانسيابي، ماذا يمثل السهم (خط التدفق)؟", options: [
+                { en: "The sequence of steps", ar: "تسلسل الخطوات", correct: true },
+                { en: "A decision", ar: "قرار", correct: false },
+                { en: "Input/Output", ar: "إدخال/إخراج", correct: false },
+                { en: "The end of the program", ar: "نهاية البرنامج", correct: false }
+            ]},
+            { type: 'mcq', en: "Which statement correctly declares a character variable in C++?", ar: "أي عبارة تُصرح بشكل صحيح عن متغير حرف في C++؟", options: [
+                { en: "char myChar = 'A';", ar: "char myChar = 'A';", correct: true },
+                { en: "char myChar = \"A\";", ar: "char myChar = \"A\";", correct: false },
+                { en: "character myChar = A;", ar: "character myChar = A;", correct: false },
+                { en: "string myChar = 'A';", ar: "string myChar = 'A';", correct: false }
+            ]},
+            // --- Block 13: Syntax & Logic (T/F 126-130) ---
+            { type: 'tf', en: "The modulus operator (%) returns the remainder of a division.", ar: "يعيد عامل الباقي (%) باقي القسمة.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "A 'while' loop is an example of a multiple-selection structure.", ar: "حلقة 'while' هي مثال على بنية اختيار متعدد.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "The 'return' statement is used to exit a function and optionally pass back a value.", ar: "تُستخدم عبارة 'return' للخروج من دالة وإرجاع قيمة اختيارياً.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "In C++, 'int' is used for decimal numbers.", ar: "في C++، يُستخدم 'int' للأرقام العشرية.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "Omitting spaces between the 'case' keyword and its value (e.g., case0:) is a common compilation error.", ar: "حذف المسافات بين كلمة 'case' وقيمتها (مثل case0:) هو خطأ شائع في الترجمة.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+
+            // --- Block 14: Comprehensive (MCQ 131-135) ---
+            { type: 'mcq', en: "What is the correct order of evaluation for: 5 + 3 * 2?", ar: "ما هو الترتيب الصحيح للتقييم لـ: 5 + 3 * 2؟", options: [
+                { en: "Multiplication first, then addition (Result: 11)", ar: "الضرب أولاً، ثم الجمع (النتيجة: 11)", correct: true },
+                { en: "Addition first, then multiplication (Result: 16)", ar: "الجمع أولاً، ثم الضرب (النتيجة: 16)", correct: false },
+                { en: "Left to right strictly (Result: 16)", ar: "من اليسار إلى اليمين بدقة (النتيجة: 16)", correct: false },
+                { en: "Right to left strictly (Result: 10)", ar: "من اليمين إلى اليسار بدقة (النتيجة: 10)", correct: false }
+            ]},
+            { type: 'mcq', en: "Which of the following is a functional programming language?", ar: "أي مما يلي يعتبر لغة برمجة وظيفية؟", options: [
+                { en: "Haskell", ar: "Haskell", correct: true },
+                { en: "C", ar: "C", correct: false },
+                { en: "Java", ar: "Java", correct: false },
+                { en: "SQL", ar: "SQL", correct: false }
+            ]},
+            { type: 'mcq', en: "What is the purpose of the 'break' statement inside a loop?", ar: "ما هو الغرض من عبارة 'break' داخل حلقة؟", options: [
+                { en: "To immediately exit the loop", ar: "لخروج فوري من الحلقة", correct: true },
+                { en: "To skip the current iteration and continue", ar: "لتخطي التكرار الحالي والاستمرار", correct: false },
+                { en: "To restart the loop", ar: "لإعادة تشغيل الحلقة", correct: false },
+                { en: "To pause the program", ar: "لإيقاف البرنامج مؤقتاً", correct: false }
+            ]},
+            { type: 'mcq', en: "Which of the following is NOT a valid variable name in C++?", ar: "أي مما يلي ليس اسم متغير صالح في C++؟", options: [
+                { en: "2ndValue", ar: "2ndValue", correct: true },
+                { en: "_value", ar: "_value", correct: false },
+                { en: "myValue", ar: "myValue", correct: false },
+                { en: "Value2", ar: "Value2", correct: false }
+            ]},
+            { type: 'mcq', en: "What does 'cin >>' do?", ar: "ماذا يفعل 'cin >>'؟", options: [
+                { en: "Reads input from the keyboard into a variable", ar: "يقرأ الإدخال من لوحة المفاتيح إلى متغير", correct: true },
+                { en: "Prints output to the screen", ar: "يطبع المخرج على الشاشة", correct: false },
+                { en: "Declares a variable", ar: "يُصرح عن متغير", correct: false },
+                { en: "Terminates the program", ar: "ينهي البرنامج", correct: false }
+            ]},
+            // --- Block 14: Comprehensive (T/F 136-140) ---
+            { type: 'tf', en: "An algorithm must be deterministic (same input always produces same output).", ar: "يجب أن تكون الخوارزمية حتمية (نفس المدخلات تنتج دائماً نفس المخرجات).", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "The 'switch' statement can evaluate string variables directly in standard C++.", ar: "يمكن لعبارة 'switch' تقييم متغيرات السلاسل النصية مباشرة في C++ القياسية.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "A 'do..while' loop is useful when you want to validate user input at least once.", ar: "حلقة 'do..while' مفيدة عندما تريد التحقق من صحة إدخال المستخدم مرة واحدة على الأقل.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "The '++' operator can only be used as a prefix, not as a postfix.", ar: "يمكن استخدام العامل '++' كبادئة فقط، وليس كلاحقة.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "Comments are ignored by the C++ compiler.", ar: "يتجاهل مترجم C++ التعليقات.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+
+            // --- Block 15: Final Review (MCQ 141-145) ---
+            { type: 'mcq', en: "What is the output of: int x = 0; cout << (x++);", ar: "ما هو مخرج: int x = 0; cout << (x++);", options: [
+                { en: "0", ar: "0", correct: true },
+                { en: "1", ar: "1", correct: false },
+                { en: "Error", ar: "خطأ", correct: false },
+                { en: "Undefined", ar: "غير محدد", correct: false }
+            ]},
+            { type: 'mcq', en: "Which of the following is an example of a Logic programming language?", ar: "أي مما يلي يعتبر مثالاً على لغة البرمجة المنطقية؟", options: [
+                { en: "Prolog", ar: "Prolog", correct: true },
+                { en: "Python", ar: "Python", correct: false },
+                { en: "C++", ar: "C++", correct: false },
+                { en: "Bash", ar: "Bash", correct: false }
+            ]},
+            { type: 'mcq', en: "What is the main advantage of high-level languages?", ar: "ما هي الميزة الرئيسية للغات عالية المستوى؟", options: [
+                { en: "Easier to understand and closer to human language", ar: "أسهل للفهم وأقرب إلى اللغة البشرية", correct: true },
+                { en: "Direct hardware manipulation", ar: "التعامل المباشر مع الأجهزة", correct: false },
+                { en: "Faster execution than machine code", ar: "تنفيذ أسرع من كود الآلة", correct: false },
+                { en: "No need for a compiler", ar: "لا حاجة لمترجم", correct: false }
+            ]},
+            { type: 'mcq', en: "In C++, what is the correct way to write 'x is not equal to y'?", ar: "في C++، ما هي الطريقة الصحيحة لكتابة 'x لا تساوي y'؟", options: [
+                { en: "x != y", ar: "x != y", correct: true },
+                { en: "x <> y", ar: "x <> y", correct: false },
+                { en: "x =! y", ar: "x =! y", correct: false },
+                { en: "not x == y", ar: "not x == y", correct: false }
+            ]},
+            { type: 'mcq', en: "Which step is NOT part of designing an algorithm?", ar: "أي خطوة ليست جزءاً من تصميم خوارزمية؟", options: [
+                { en: "Writing the final C++ code", ar: "كتابة كود C++ النهائي", correct: true },
+                { en: "Problem Definition", ar: "تعريف المشكلة", correct: false },
+                { en: "Identifying Constraints", ar: "تحديد القيود", correct: false },
+                { en: "Determining Inputs and Outputs", ar: "تحديد المدخلات والمخرجات", correct: false }
+            ]},
+            // --- Block 15: Final Review (T/F 146-150) ---
+            { type: 'tf', en: "CSS is used to build the structure of a web page, while HTML is used for styling.", ar: "يُستخدم CSS لبناء هيكل صفحة الويب، بينما يُستخدم HTML للتنسيق.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "A program can have multiple 'main' functions.", ar: "يمكن أن يحتوي البرنامج على دوال 'main' متعددة.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "The 'for' loop is ideal when the exact number of iterations is known.", ar: "حلقة 'for' مثالية عندما يكون عدد التكرارات الدقيق معروفاً.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]},
+            { type: 'tf', en: "The conditional operator (?:) requires exactly two operands.", ar: "يتطلب العامل الشرطي (?:) معاملين بالضبط.", options: [
+                { en: "True", ar: "صح", correct: false }, { en: "False", ar: "خطأ", correct: true }
+            ]},
+            { type: 'tf', en: "Understanding algorithms and flowcharts is essential for writing efficient programs.", ar: "فهم الخوارزميات والمخططات الانسيابية أمر ضروري لكتابة برامج فعالة.", options: [
+                { en: "True", ar: "صح", correct: true }, { en: "False", ar: "خطأ", correct: false }
+            ]}
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function loadQuestion() {
+            answered = false;
+            const q = questions[currentQuestion];
+            document.getElementById('q-en').textContent = `Q${currentQuestion + 1}. ${q.en}`;
+            document.getElementById('q-ar').textContent = `س${currentQuestion + 1}. ${q.ar}`;
+            
+            const optionsArea = document.getElementById('options-area');
+            optionsArea.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<span class="opt-en">${String.fromCharCode(65 + index)}. ${opt.en}</span><span class="opt-ar">${opt.ar}</span>`;
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsArea.appendChild(btn);
+            });
+
+            document.getElementById('next-btn').style.display = 'none';
+            updateProgress();
+        }
+
+        function checkAnswer(selectedIndex, selectedBtn) {
+            if (answered) return;
+            answered = true;
+
+            const q = questions[currentQuestion];
+            const buttons = document.querySelectorAll('.option-btn');
+
+            buttons.forEach((btn, index) => {
+                btn.disabled = true;
+                if (q.options[index].correct) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            if (q.options[selectedIndex].correct) {
+                score++;
+                document.getElementById('score').textContent = score;
+            } else {
+                selectedBtn.classList.add('wrong');
+            }
+
+            document.getElementById('next-btn').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion) / questions.length) * 100;
+            document.getElementById('progress').style.width = `${progress}%`;
+        }
+
+        function showResults() {
+            document.getElementById('quiz-container').style.display = 'none';
+            document.getElementById('results-area').style.display = 'block';
+            document.getElementById('final-score').textContent = `${score} / ${questions.length}`;
+        }
+
+        // Initialize
+        loadQuestion();
+    </script>
+</body>
+</html>
